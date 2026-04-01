@@ -1,0 +1,34 @@
+{
+  "comments": [
+    {
+      "id": "comment_1774934186815",
+      "userId": "admin_001",
+      "userName": "Super Admin",
+      "userRole": "admin",
+      "articleId": "aHR0cHMlM0ElMkYlMkZ0aW1lc29maW5kaWEuaW5kaWF0aW1lcy5jb20lMkZzcG9ydHMlMkZjcmlja2V0JTJGaXBsJTJGdG9wLXN0b3JpZXMlMkZqdXN0LW9uZS1nYW1lLXdpdGhvdXQtZGhvbmktbm90LWEtc2lnbi1vZi10aGluZ3MtdG8tY29tZS1mbGVtaW5nJTJGYXJ0aWNsZXNob3clMkYxMjk4OTA4NzkuY21z",
+      "text": "csk",
+      "parentCommentId": null,
+      "createdAt": "2026-03-31T05:16:26.817Z"
+    },
+    {
+      "id": "comment_1774934503236",
+      "userId": "user_1774854853867",
+      "userName": "raj",
+      "userRole": "user",
+      "articleId": "aHR0cHMlM0ElMkYlMkZ0aW1lc29maW5kaWEuaW5kaWF0aW1lcy5jb20lMkZzcG9ydHMlMkZjcmlja2V0JTJGaXBsJTJGdG9wLXN0b3JpZXMlMkZqdXN0LW9uZS1nYW1lLXdpdGhvdXQtZGhvbmktbm90LWEtc2lnbi1vZi10aGluZ3MtdG8tY29tZS1mbGVtaW5nJTJGYXJ0aWNsZXNob3clMkYxMjk4OTA4NzkuY21z",
+      "text": "csk csk",
+      "parentCommentId": null,
+      "createdAt": "2026-03-31T05:21:43.236Z"
+    },
+    {
+      "id": "comment_1774934599783",
+      "userId": "admin_001",
+      "userName": "Super Admin",
+      "userRole": "admin",
+      "articleId": "aHR0cHMlM0ElMkYlMkZ0aW1lc29maW5kaWEuaW5kaWF0aW1lcy5jb20lMkZzcG9ydHMlMkZjcmlja2V0JTJGaXBsJTJGdG9wLXN0b3JpZXMlMkZqdXN0LW9uZS1nYW1lLXdpdGhvdXQtZGhvbmktbm90LWEtc2lnbi1vZi10aGluZ3MtdG8tY29tZS1mbGVtaW5nJTJGYXJ0aWNsZXNob3clMkYxMjk4OTA4NzkuY21z",
+      "text": "delet this",
+      "parentCommentId": "comment_1774934503236",
+      "createdAt": "2026-03-31T05:23:19.783Z"
+    }
+  ]
+}

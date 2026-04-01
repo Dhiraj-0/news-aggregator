@@ -1,0 +1,66 @@
+{
+  "users": [
+    {
+      "id": "user_1774854853867",
+      "name": "raj",
+      "email": "raj@123gmail.com",
+      "password": "$2b$10$M1fZYm8FK8hg..7P0FutGeY91EBysX/ZYdYLrJHUZ2VbLg5p5rpEy",
+      "role": "user",
+      "createdAt": "2026-03-30T07:14:13.868Z"
+    }
+  ],
+  "reporters": [
+    {
+      "id": "reporter_001",
+      "name": "Admin Reporter",
+      "email": "reporter@newsflow.com",
+      "password": "$2b$10$i35lXF2GgYd2OeCE/ErIKeLyqkqOkjD/A.r1EQ69XwKtxSTAWf9B6",
+      "role": "reporter",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "reporter_1775024514987",
+      "name": "amanpreet",
+      "email": "abc@gmail.com",
+      "password": "$2b$10$1BS3oKuOb4FXacBx0vBlq.KV6eC/fCmc2hfnY98/c0LhvJIvVdPBG",
+      "role": "reporter",
+      "createdAt": "2026-04-01T06:21:55.226Z"
+    },
+    {
+      "id": "reporter_1775030179362",
+      "name": "gandu",
+      "email": "gandu@123gmail.com",
+      "password": "$2b$10$iebMjt8cca0bwz4lBf4.3OhLbvuerFKqp8yTdxinlcmMY97lkWjaa",
+      "role": "reporter",
+      "createdAt": "2026-04-01T07:56:19.569Z"
+    }
+  ],
+  "articles": [
+    {
+      "id": "art_1774811392208",
+      "title": "Test Article from Reporter",
+      "description": "This is a test article published via the Reporter Dashboard",
+      "urlToImage": null,
+      "category": "technology",
+      "location": "Mumbai",
+      "url": "#reporter-article-1774811392209",
+      "publishedAt": "2026-03-29T19:09:52.211Z",
+      "source": {
+        "name": "NewsFlow Reporter",
+        "id": "newsflow"
+      },
+      "author": "Admin Reporter",
+      "reporterId": "reporter_001"
+    }
+  ],
+  "admins": [
+    {
+      "id": "admin_001",
+      "name": "Super Admin",
+      "email": "admin@newsflow.com",
+      "password": "$2b$10$u2GGRepknNZ7aUBzmvWPJu/dLGF1ijQykN.qM/jFkrWZfz7LORzoe",
+      "role": "admin",
+      "createdAt": "2026-03-29T19:20:15.236Z"
+    }
+  ]
+}

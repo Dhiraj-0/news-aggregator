@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NewsFlow — Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --bg:#0a0a12;--bg2:#10101a;--sidebar:#0d0d18;--card:rgba(18,18,30,.9);--glass:rgba(255,255,255,.04);--gh:rgba(255,255,255,.08);
+      --text:#f0f0f5;--muted:#9e9eb8;--dim:#5e5e78;
+      --accent:#6c63ff;--pink:#ff6584;--teal:#00d4aa;--amber:#ffab00;--green:#22c55e;--red:#ef4444;
+      --grad:linear-gradient(135deg,#6c63ff,#b44dff,#ff6584);--grad-alt:linear-gradient(135deg,#00d4aa,#00b4d8,#6c63ff);
+      --border:rgba(255,255,255,.06);--ba:rgba(108,99,255,.25);
+      --r:10px;--rf:9999px;
+      --font:'Inter',sans-serif;--font-d:'Space Grotesk','Inter',sans-serif;
+    }
+    html{-webkit-font-smoothing:antialiased}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;display:flex}
+    a{text-decoration:none;color:inherit}button{border:none;background:none;cursor:pointer;font-family:inherit;color:inherit}
+    ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--dim);border-radius:var(--rf)}
+
+    /* ============ SIDEBAR ============ */
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:240px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;transition:transform .3s ease}
+    .sidebar-logo{padding:20px 22px;display:flex;align-items:center;gap:10px;font-family:var(--font-d);font-size:1.3rem;font-weight:700;border-bottom:1px solid var(--border)}
+    .sidebar-logo i{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    .sidebar-logo strong{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    .sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto}
+    .nav-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);padding:16px 12px 6px;margin-top:6px}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--r);font-size:.85rem;font-weight:500;color:var(--muted);transition:all .2s;margin-bottom:2px}
+    .nav-item:hover{background:var(--glass);color:var(--text)}
+    .nav-item.active{background:rgba(108,99,255,.1);color:var(--accent);font-weight:600;border:1px solid var(--ba)}
+    .nav-item i{width:18px;text-align:center;font-size:.85rem}
+    .nav-item .badge{margin-left:auto;min-width:20px;height:20px;line-height:20px;text-align:center;font-size:.65rem;font-weight:700;border-radius:var(--rf);background:var(--pink);color:white;padding:0 6px}
+    .sidebar-footer{border-top:1px solid var(--border);padding:14px 16px}
+    .sidebar-user{display:flex;align-items:center;gap:10px;font-size:.82rem}
+    .sidebar-user-avatar{width:34px;height:34px;border-radius:var(--rf);background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:white}
+    .sidebar-user-info{flex:1;min-width:0}
+    .sidebar-user-name{font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sidebar-user-role{font-size:.7rem;color:var(--dim);text-transform:uppercase;letter-spacing:.5px}
+    .sidebar-logout{padding:8px 14px;border-radius:var(--r);font-size:.8rem;font-weight:600;color:var(--pink);display:flex;align-items:center;gap:6px;border:1px solid rgba(255,101,132,.15);margin-top:10px;width:100%;transition:all .2s}
+    .sidebar-logout:hover{background:rgba(255,101,132,.08)}
+
+    /* ============ MAIN ============ */
+    .main{margin-left:240px;flex:1;min-height:100vh;position:relative}
+    .main::before{content:'';position:fixed;inset:0;left:240px;background:radial-gradient(ellipse 60% 50% at 40% 20%,rgba(108,99,255,.05) 0%,transparent 60%),radial-gradient(ellipse 50% 60% at 80% 80%,rgba(255,101,132,.04) 0%,transparent 60%);pointer-events:none;z-index:0}
+    .topbar{position:sticky;top:0;z-index:50;padding:16px 28px;display:flex;align-items:center;gap:16px;background:rgba(10,10,18,.8);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+    .topbar h1{font-family:var(--font-d);font-size:1.3rem;font-weight:700;display:flex;align-items:center;gap:8px}
+    .topbar h1 i{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-size:1.1rem}
+    .topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+    .topbar-search{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:var(--rf);background:var(--glass);border:1px solid var(--border);width:260px;transition:border-color .2s}
+    .topbar-search:focus-within{border-color:var(--accent)}
+    .topbar-search i{color:var(--dim);font-size:.85rem}
+    .topbar-search input{background:none;border:none;outline:none;color:var(--text);font-family:var(--font);font-size:.85rem;width:100%}
+    .topbar-search input::placeholder{color:var(--dim)}
+
+    .content{padding:24px 28px;position:relative;z-index:1}
+
+    /* ============ STATS ============ */
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+    .stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;position:relative;overflow:hidden;transition:all .25s}
+    .stat-card:hover{border-color:var(--ba);transform:translateY(-2px)}
+    .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+    .stat-card:nth-child(1)::before{background:var(--accent)}.stat-card:nth-child(2)::before{background:var(--teal)}.stat-card:nth-child(3)::before{background:var(--pink)}.stat-card:nth-child(4)::before{background:var(--amber)}
+    .stat-icon{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:12px}
+    .stat-card:nth-child(1) .stat-icon{background:rgba(108,99,255,.12);color:var(--accent)}
+    .stat-card:nth-child(2) .stat-icon{background:rgba(0,212,170,.12);color:var(--teal)}
+    .stat-card:nth-child(3) .stat-icon{background:rgba(255,101,132,.12);color:var(--pink)}
+    .stat-card:nth-child(4) .stat-icon{background:rgba(255,171,0,.12);color:var(--amber)}
+    .stat-number{font-family:var(--font-d);font-size:2rem;font-weight:800;line-height:1}
+    .stat-label{color:var(--dim);font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+
+    /* ============ SECTIONS ============ */
+    .section{display:none}.section.active{display:block}
+    .section-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px}
+    .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .section-title{font-family:var(--font-d);font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px}
+    .section-title i{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-size:.95rem}
+
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r);font-size:.82rem;font-weight:600;transition:all .25s;border:1px solid var(--border)}
+    .btn-primary{background:var(--grad);color:white;border:none;box-shadow:0 4px 12px rgba(108,99,255,.2)}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(108,99,255,.35)}
+    .btn-sm{padding:5px 10px;font-size:.75rem;border-radius:8px}
+    .btn-ghost{background:var(--glass);color:var(--muted);border:1px solid var(--border)}.btn-ghost:hover{color:var(--text);border-color:var(--ba)}
+    .btn-danger{background:rgba(239,68,68,.1);color:var(--red);border-color:rgba(239,68,68,.2)}.btn-danger:hover{background:rgba(239,68,68,.2)}
+    .btn-green{background:rgba(34,197,94,.1);color:var(--green);border-color:rgba(34,197,94,.2)}.btn-green:hover{background:rgba(34,197,94,.2)}
+    .btn-amber{background:rgba(255,171,0,.1);color:var(--amber);border-color:rgba(255,171,0,.2)}.btn-amber:hover{background:rgba(255,171,0,.2)}
+
+    /* ============ TABLE ============ */
+    .data-table{width:100%;border-collapse:separate;border-spacing:0}
+    .data-table th{text-align:left;padding:10px 14px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);border-bottom:1px solid var(--border)}
+    .data-table td{padding:12px 14px;font-size:.85rem;border-bottom:1px solid var(--border);vertical-align:middle}
+    .data-table tr:last-child td{border-bottom:none}
+    .data-table tr:hover td{background:var(--glass)}
+    .user-cell{display:flex;align-items:center;gap:10px}
+    .user-avatar{width:32px;height:32px;border-radius:var(--rf);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:white;flex-shrink:0}
+    .user-avatar.reporter{background:var(--grad-alt)}.user-avatar.user{background:var(--grad)}
+    .user-name{font-weight:600}.user-email{color:var(--dim);font-size:.75rem}
+    .status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:var(--rf);font-size:.72rem;font-weight:600}
+    .status-badge.approved{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+    .status-badge.pending{background:rgba(255,171,0,.1);color:var(--amber);border:1px solid rgba(255,171,0,.2)}
+    .status-badge.rejected{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+    .actions-cell{display:flex;align-items:center;gap:4px}
+
+    /* ============ MODAL ============ */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+    .modal-overlay.show{display:flex}
+    .modal{background:var(--card);border:1px solid var(--border);border-radius:16px;width:100%;max-width:480px;padding:28px;animation:modalIn .3s ease;backdrop-filter:blur(20px)}
+    @keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    .modal-title{font-family:var(--font-d);font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:20px}
+    .modal-title i{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    .modal-close{margin-left:auto;width:32px;height:32px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:.85rem;transition:all .2s}
+    .modal-close:hover{color:var(--pink);background:rgba(255,101,132,.1)}
+    .modal-form{display:flex;flex-direction:column;gap:14px}
+    .modal-form label{font-size:.75rem;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:5px;margin-bottom:3px}
+    .modal-form label i{font-size:.65rem;color:var(--accent)}
+    .modal-form input{width:100%;padding:10px 14px;border-radius:var(--r);background:var(--glass);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:.85rem;outline:none;transition:border-color .2s}
+    .modal-form input:focus{border-color:var(--accent)}
+    .modal-form input::placeholder{color:var(--dim)}
+    .modal-actions{display:flex;gap:10px;margin-top:6px}
+    .modal-actions .btn{flex:1;justify-content:center;padding:10px}
+
+    /* ============ FILTER BAR ============ */
+    .filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .filter-chip{padding:6px 14px;border-radius:var(--rf);font-size:.78rem;font-weight:600;background:var(--glass);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .2s}
+    .filter-chip:hover,.filter-chip.active{background:rgba(108,99,255,.1);color:var(--accent);border-color:var(--ba)}
+
+    .empty-state{text-align:center;padding:40px 20px;color:var(--dim)}
+    .empty-state i{font-size:2.5rem;margin-bottom:12px;opacity:.3;display:block}
+
+    /* ============ TOAST ============ */
+    .toast-c{position:fixed;bottom:20px;right:20px;z-index:300}
+    .toast{display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:var(--r);background:var(--card);border:1px solid var(--border);box-shadow:0 8px 32px rgba(0,0,0,.4);font-size:.82rem;font-weight:500;animation:toastIn .3s ease,toastOut .3s ease 2.6s forwards;margin-top:8px}
+    .toast.success i{color:var(--green)}.toast.error i{color:var(--red)}.toast.info i{color:var(--accent)}
+    @keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes toastOut{from{opacity:1}to{opacity:0;transform:translateX(40px)}}
+
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    @media(max-width:768px){
+      .sidebar{transform:translateX(-100%);width:260px}.sidebar.open{transform:translateX(0)}
+      .main{margin-left:0}.main::before{left:0}
+      .stats-grid{grid-template-columns:1fr 1fr}
+      .topbar{padding:12px 16px}.content{padding:16px}
+      .mobile-toggle{display:flex!important}
+    }
+    .mobile-toggle{display:none;width:38px;height:38px;border-radius:var(--r);align-items:center;justify-content:center;background:var(--glass);border:1px solid var(--border);font-size:1rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><i class="fas fa-bolt"></i> News<strong>Flow</strong></div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Overview</div>
+      <a class="nav-item active" data-section="overview" href="#"><i class="fas fa-chart-pie"></i> Dashboard</a>
+      <div class="nav-label">Management</div>
+      <a class="nav-item" data-section="reporters" href="#"><i class="fas fa-pen-nib"></i> Reporters <span class="badge" id="badge-reporters">0</span></a>
+      <a class="nav-item" data-section="articles" href="#"><i class="fas fa-newspaper"></i> Articles <span class="badge" id="badge-articles">0</span></a>
+      <a class="nav-item" data-section="users" href="#"><i class="fas fa-users"></i> Users <span class="badge" id="badge-users">0</span></a>
+      <div class="nav-label">Links</div>
+      <a class="nav-item" href="/"><i class="fas fa-globe"></i> News Feed</a>
+      <a class="nav-item" href="/login"><i class="fas fa-sign-in-alt"></i> Login Page</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="admin-avatar">SA</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="admin-name">Super Admin</div>
+          <div class="sidebar-user-role">Administrator</div>
+        </div>
+      </div>
+      <button class="sidebar-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fas fa-bars"></i></button>
+      <h1 id="topbar-title"><i class="fas fa-chart-pie"></i> Dashboard</h1>
+      <div class="topbar-right">
+        <div class="topbar-search">
+          <i class="fas fa-search"></i>
+          <input type="text" id="global-search" placeholder="Search reporters, articles..." oninput="handleSearch(this.value)" />
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- OVERVIEW -->
+      <div class="section active" id="sec-overview">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-number" id="s-users">0</div><div class="stat-label">Total Users</div></div>
+          <div class="stat-card"><div class="stat-icon"><i class="fas fa-pen-nib"></i></div><div class="stat-number" id="s-reporters">0</div><div class="stat-label">Reporters</div></div>
+          <div class="stat-card"><div class="stat-icon"><i class="fas fa-newspaper"></i></div><div class="stat-number" id="s-articles">0</div><div class="stat-label">Articles</div></div>
+          <div class="stat-card"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-number" id="s-pending">0</div><div class="stat-label">Pending</div></div>
+        </div>
+        
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-title"><i class="fas fa-clock"></i> Recent Articles</div>
+          </div>
+          <table class="data-table" id="recent-table"><thead><tr><th>Article</th><th>Author</th><th>Category</th><th>Status</th><th>Date</th></tr></thead><tbody id="recent-body"></tbody></table>
+        </div>
+      </div>
+
+      <!-- REPORTERS -->
+      <div class="section" id="sec-reporters">
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-title"><i class="fas fa-pen-nib"></i> Manage Reporters</div>
+            <button class="btn btn-primary" onclick="openModal('create')"><i class="fas fa-plus"></i> Add Reporter</button>
+          </div>
+          <table class="data-table"><thead><tr><th>Reporter</th><th>Articles</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="reporters-body"></tbody></table>
+        </div>
+      </div>
+
+      <!-- ARTICLES -->
+      <div class="section" id="sec-articles">
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-title"><i class="fas fa-newspaper"></i> Manage Articles</div>
+            <div class="filter-bar" id="article-filters">
+              <button class="filter-chip active" data-filter="all" onclick="filterArticles('all',this)">All</button>
+              <button class="filter-chip" data-filter="approved" onclick="filterArticles('approved',this)">Approved</button>
+              <button class="filter-chip" data-filter="pending" onclick="filterArticles('pending',this)">Pending</button>
+              <button class="filter-chip" data-filter="rejected" onclick="filterArticles('rejected',this)">Rejected</button>
+            </div>
+          </div>
+          <table class="data-table"><thead><tr><th>Article</th><th>Author</th><th>Category</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead><tbody id="articles-body"></tbody></table>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="section" id="sec-users">
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-title"><i class="fas fa-users"></i> Registered Users</div>
+          </div>
+          <table class="data-table"><thead><tr><th>User</th><th>Role</th><th>Joined</th></tr></thead><tbody id="users-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE/EDIT REPORTER MODAL -->
+  <div class="modal-overlay" id="reporter-modal">
+    <div class="modal">
+      <div class="modal-title"><i class="fas fa-pen-nib"></i> <span id="modal-title-text">Add Reporter</span><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+      <form class="modal-form" id="reporter-form" onsubmit="saveReporter(event)">
+        <div><label><i class="fas fa-user"></i> Full Name</label><input type="text" id="r-name" placeholder="Reporter name" required /></div>
+        <div><label><i class="fas fa-at"></i> Email</label><input type="email" id="r-email" placeholder="reporter@example.com" required /></div>
+        <div><label><i class="fas fa-lock"></i> Password</label><input type="password" id="r-password" placeholder="Min 6 characters" minlength="6" /></div>
+        <input type="hidden" id="r-edit-id" />
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()"><i class="fas fa-times"></i> Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modal-save-btn"><i class="fas fa-check"></i> Create Reporter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-c" id="toast-c"></div>
+
+  <script>
+    const API = window.location.origin + '/api';
+    const token = localStorage.getItem('newsflow_token');
+    const user = JSON.parse(localStorage.getItem('newsflow_user') || 'null');
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    // Auth guard
+    if (!token || !user || user.role !== 'admin') {
+      window.location.href = '/login';
+    } else {
+      document.getElementById('admin-name').textContent = user.name;
+      document.getElementById('admin-avatar').textContent = user.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+      init();
+    }
+
+    function authHeaders() {
+      return { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+    }
+
+    // ============ NAV ============
+    document.querySelectorAll('.nav-item[data-section]').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        const sec = item.dataset.section;
+        document.querySelectorAll('.nav-item[data-section]').forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById('sec-' + sec).classList.add('active');
+        const titles = { overview:'Dashboard', reporters:'Manage Reporters', articles:'Manage Articles', users:'Registered Users' };
+        const icons = { overview:'fa-chart-pie', reporters:'fa-pen-nib', articles:'fa-newspaper', users:'fa-users' };
+        document.getElementById('topbar-title').innerHTML = `<i class="fas ${icons[sec]}"></i> ${titles[sec]}`;
+      });
+    });
+
+    // ============ INIT ============
+    async function init() {
+      await Promise.all([loadStats(), loadReporters(), loadArticles(), loadUsers()]);
+    }
+
+    // ============ STATS ============
+    async function loadStats() {
+      try {
+        const res = await fetch(`${API}/admin/stats`, { headers: authHeaders() });
+        const d = await res.json();
+        document.getElementById('s-users').textContent = d.totalUsers;
+        document.getElementById('s-reporters').textContent = d.totalReporters;
+        document.getElementById('s-articles').textContent = d.totalArticles;
+        document.getElementById('s-pending').textContent = d.pendingArticles;
+        document.getElementById('badge-reporters').textContent = d.totalReporters;
+        document.getElementById('badge-articles').textContent = d.totalArticles;
+        document.getElementById('badge-users').textContent = d.totalUsers;
+      } catch(e) { console.error(e); }
+    }
+
+    // ============ REPORTERS ============
+    let reportersData = [];
+    async function loadReporters() {
+      try {
+        const res = await fetch(`${API}/admin/reporters`, { headers: authHeaders() });
+        const d = await res.json();
+        reportersData = d.reporters || [];
+        renderReporters(reportersData);
+      } catch(e) { console.error(e); }
+    }
+
+    function renderReporters(reporters) {
+      const body = document.getElementById('reporters-body');
+      if (!reporters.length) { body.innerHTML = '<tr><td colspan="4"><div class="empty-state"><i class="fas fa-pen-nib"></i>No reporters yet</div></td></tr>'; return; }
+      body.innerHTML = reporters.map(r => `<tr>
+        <td><div class="user-cell"><div class="user-avatar reporter">${initials(r.name)}</div><div><div class="user-name">${esc(r.name)}</div><div class="user-email">${esc(r.email)}</div></div></div></td>
+        <td>${r.articleCount || 0}</td>
+        <td>${fmtDate(r.createdAt)}</td>
+        <td><div class="actions-cell">
+          <button class="btn btn-sm btn-ghost" onclick="openModal('edit','${r.id}','${esc(r.name)}','${esc(r.email)}')" title="Edit"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-sm btn-danger" onclick="deleteReporter('${r.id}')" title="Delete"><i class="fas fa-trash-alt"></i></button>
+        </div></td>
+      </tr>`).join('');
+    }
+
+    // ============ ARTICLES ============
+    let articlesData = [];
+    async function loadArticles(filter) {
+      try {
+        const qs = new URLSearchParams();
+        if (filter && filter !== 'all') qs.set('status', filter);
+        if (searchQuery) qs.set('search', searchQuery);
+        const res = await fetch(`${API}/admin/articles?${qs}`, { headers: authHeaders() });
+        const d = await res.json();
+        articlesData = d.articles || [];
+        renderArticles(articlesData);
+        renderRecent(articlesData.slice(0, 5));
+      } catch(e) { console.error(e); }
+    }
+
+    function renderArticles(articles) {
+      const body = document.getElementById('articles-body');
+      if (!articles.length) { body.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-newspaper"></i>No articles found</div></td></tr>'; return; }
+      body.innerHTML = articles.map(a => {
+        const st = a.status || 'approved';
+        return `<tr>
+        <td><div class="user-name" style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.title)}</div></td>
+        <td>${esc(a.author)}</td>
+        <td><span style="text-transform:capitalize">${esc(a.category)}</span></td>
+        <td>${a.location ? esc(a.location) : '<span style="color:var(--dim)">—</span>'}</td>
+        <td><span class="status-badge ${st}">${st === 'approved' ? '✓ Approved' : st === 'pending' ? '⏳ Pending' : '✕ Rejected'}</span></td>
+        <td><div class="actions-cell">
+          ${st !== 'approved' ? `<button class="btn btn-sm btn-green" onclick="setStatus('${a.id}','approved')" title="Approve"><i class="fas fa-check"></i></button>` : ''}
+          ${st !== 'rejected' ? `<button class="btn btn-sm btn-amber" onclick="setStatus('${a.id}','rejected')" title="Reject"><i class="fas fa-ban"></i></button>` : ''}
+          <button class="btn btn-sm btn-danger" onclick="deleteArticle('${a.id}')" title="Delete"><i class="fas fa-trash-alt"></i></button>
+        </div></td>
+      </tr>`;
+      }).join('');
+    }
+
+    function renderRecent(articles) {
+      const body = document.getElementById('recent-body');
+      if (!articles.length) { body.innerHTML = '<tr><td colspan="5"><div class="empty-state"><i class="fas fa-newspaper"></i>No recent articles</div></td></tr>'; return; }
+      body.innerHTML = articles.map(a => {
+        const st = a.status || 'approved';
+        return `<tr>
+        <td><div class="user-name" style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.title)}</div></td>
+        <td>${esc(a.author)}</td>
+        <td style="text-transform:capitalize">${esc(a.category)}</td>
+        <td><span class="status-badge ${st}">${st === 'approved' ? '✓' : st === 'pending' ? '⏳' : '✕'} ${st}</span></td>
+        <td>${fmtDate(a.publishedAt)}</td>
+      </tr>`;
+      }).join('');
+    }
+
+    function filterArticles(filter, el) {
+      currentFilter = filter;
+      document.querySelectorAll('#article-filters .filter-chip').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      loadArticles(filter);
+    }
+
+    async function setStatus(id, status) {
+      try {
+        const res = await fetch(`${API}/admin/articles/${id}/status`, {
+          method: 'PUT', headers: authHeaders(), body: JSON.stringify({ status })
+        });
+        if (!res.ok) throw new Error((await res.json()).error);
+        toast(`Article ${status}`, 'success');
+        loadArticles(currentFilter);
+        loadStats();
+      } catch(e) { toast(e.message, 'error'); }
+    }
+
+    async function deleteArticle(id) {
+      if (!confirm('Delete this article permanently?')) return;
+      try {
+        const res = await fetch(`${API}/admin/articles/${id}`, { method: 'DELETE', headers: authHeaders() });
+        if (!res.ok) throw new Error((await res.json()).error);
+        toast('Article deleted', 'info');
+        loadArticles(currentFilter);
+        loadStats();
+      } catch(e) { toast(e.message, 'error'); }
+    }
+
+    // ============ USERS ============
+    async function loadUsers() {
+      try {
+        const res = await fetch(`${API}/admin/users`, { headers: authHeaders() });
+        const d = await res.json();
+        const body = document.getElementById('users-body');
+        const users = d.users || [];
+        if (!users.length) { body.innerHTML = '<tr><td colspan="3"><div class="empty-state"><i class="fas fa-users"></i>No registered users</div></td></tr>'; return; }
+        body.innerHTML = users.map(u => `<tr>
+          <td><div class="user-cell"><div class="user-avatar user">${initials(u.name)}</div><div><div class="user-name">${esc(u.name)}</div><div class="user-email">${esc(u.email)}</div></div></div></td>
+          <td><span class="status-badge approved" style="text-transform:capitalize">${u.role}</span></td>
+          <td>${fmtDate(u.createdAt)}</td>
+        </tr>`).join('');
+      } catch(e) { console.error(e); }
+    }
+
+    // ============ REPORTER MODAL ============
+    function openModal(mode, id, name, email) {
+      document.getElementById('reporter-modal').classList.add('show');
+      document.getElementById('r-edit-id').value = '';
+      document.getElementById('reporter-form').reset();
+      if (mode === 'edit') {
+        document.getElementById('modal-title-text').textContent = 'Edit Reporter';
+        document.getElementById('modal-save-btn').innerHTML = '<i class="fas fa-save"></i> Save Changes';
+        document.getElementById('r-name').value = name || '';
+        document.getElementById('r-email').value = email || '';
+        document.getElementById('r-password').required = false;
+        document.getElementById('r-password').placeholder = 'Leave blank to keep';
+        document.getElementById('r-edit-id').value = id;
+      } else {
+        document.getElementById('modal-title-text').textContent = 'Add Reporter';
+        document.getElementById('modal-save-btn').innerHTML = '<i class="fas fa-check"></i> Create Reporter';
+        document.getElementById('r-password').required = true;
+        document.getElementById('r-password').placeholder = 'Min 6 characters';
+      }
+    }
+    function closeModal() { document.getElementById('reporter-modal').classList.remove('show'); }
+
+    async function saveReporter(e) {
+      e.preventDefault();
+      const id = document.getElementById('r-edit-id').value;
+      const body = {
+        name: document.getElementById('r-name').value.trim(),
+        email: document.getElementById('r-email').value.trim(),
+        password: document.getElementById('r-password').value
+      };
+      if (!id && !body.password) { toast('Password required', 'error'); return; }
+      try {
+        const url = id ? `${API}/admin/reporters/${id}` : `${API}/admin/reporters`;
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, { method, headers: authHeaders(), body: JSON.stringify(body) });
+        if (!res.ok) throw new Error((await res.json()).error);
+        toast(id ? 'Reporter updated' : 'Reporter created', 'success');
+        closeModal();
+        loadReporters();
+        loadStats();
+      } catch(e) { toast(e.message, 'error'); }
+    }
+
+    async function deleteReporter(id) {
+      if (!confirm('Delete this reporter? Their articles will remain.')) return;
+      try {
+        const res = await fetch(`${API}/admin/reporters/${id}`, { method: 'DELETE', headers: authHeaders() });
+        if (!res.ok) throw new Error((await res.json()).error);
+        toast('Reporter deleted', 'info');
+        loadReporters();
+        loadStats();
+      } catch(e) { toast(e.message, 'error'); }
+    }
+
+    // ============ SEARCH ============
+    let searchTimer;
+    function handleSearch(q) {
+      clearTimeout(searchTimer);
+      searchQuery = q.trim();
+      searchTimer = setTimeout(() => {
+        loadArticles(currentFilter);
+        // Filter reporters client-side
+        if (searchQuery) {
+          const sq = searchQuery.toLowerCase();
+          renderReporters(reportersData.filter(r => r.name.toLowerCase().includes(sq) || r.email.toLowerCase().includes(sq)));
+        } else {
+          renderReporters(reportersData);
+        }
+      }, 300);
+    }
+
+    // ============ UTILS ============
+    function logout() {
+      localStorage.removeItem('newsflow_token');
+      localStorage.removeItem('newsflow_user');
+      window.location.href = '/login';
+    }
+
+    function toast(msg, type='info') {
+      const c = document.getElementById('toast-c');
+      const icons = { success:'fa-check-circle', error:'fa-exclamation-circle', info:'fa-info-circle' };
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.innerHTML = `<i class="fas ${icons[type]||icons.info}"></i><span>${esc(msg)}</span>`;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 3200);
+    }
+
+    function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function initials(name) { return (name || '??').split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase(); }
+    function fmtDate(d) {
+      if (!d) return '—';
+      return new Date(d).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+    }
+  </script>
+</body>
+</html>

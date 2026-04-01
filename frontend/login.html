@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NewsFlow — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --bg:#070710;--card:rgba(16,16,28,.85);--glass:rgba(255,255,255,.04);
+      --text:#f0f0f5;--muted:#9e9eb8;--dim:#5e5e78;
+      --accent:#6c63ff;--pink:#ff6584;--teal:#00d4aa;
+      --grad:linear-gradient(135deg,#6c63ff 0%,#b44dff 50%,#ff6584 100%);
+      --grad-alt:linear-gradient(135deg,#00d4aa 0%,#00b4d8 50%,#6c63ff 100%);
+      --border:rgba(255,255,255,.06);--r:12px;--rf:9999px;
+      --font:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+      --font-d:'Space Grotesk','Inter',sans-serif;
+    }
+    html{height:100%}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+    body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 30%,rgba(108,99,255,.12) 0%,transparent 60%),radial-gradient(ellipse 60% 80% at 80% 70%,rgba(255,101,132,.08) 0%,transparent 60%),radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,212,170,.05) 0%,transparent 60%);pointer-events:none}
+
+    /* Floating shapes */
+    .shape{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;opacity:.4;animation:floatShape 20s ease-in-out infinite}
+    .shape-1{width:500px;height:500px;background:rgba(108,99,255,.15);top:-120px;left:-120px;animation-delay:0s}
+    .shape-2{width:400px;height:400px;background:rgba(255,101,132,.1);bottom:-100px;right:-100px;animation-delay:5s}
+    .shape-3{width:300px;height:300px;background:rgba(0,212,170,.08);top:50%;left:60%;animation-delay:10s}
+    @keyframes floatShape{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(30px,-20px) scale(1.05)}50%{transform:translate(-20px,30px) scale(.95)}75%{transform:translate(20px,20px) scale(1.02)}}
+
+    .login-container{position:relative;z-index:1;width:100%;max-width:460px;padding:20px}
+    .login-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:48px 40px;backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 32px 64px rgba(0,0,0,.4),0 0 80px rgba(108,99,255,.08);animation:cardIn .6s ease both}
+    @keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+    .login-logo{text-align:center;margin-bottom:32px}
+    .login-logo i{font-size:2.5rem;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 16px rgba(108,99,255,.5));display:inline-block;margin-bottom:12px}
+    .login-logo h1{font-family:var(--font-d);font-size:2rem;font-weight:800}
+    .login-logo h1 strong{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .login-logo p{color:var(--muted);font-size:.9rem;margin-top:4px}
+
+    /* Role Toggle */
+    .role-toggle{display:flex;background:var(--glass);border:1px solid var(--border);border-radius:var(--rf);padding:4px;margin-bottom:28px;position:relative}
+    .role-btn{flex:1;padding:10px;border-radius:var(--rf);font-family:var(--font);font-size:.82rem;font-weight:600;color:var(--muted);text-align:center;transition:all .3s ease;cursor:pointer;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:5px;border:none;background:none}
+    .role-btn i{font-size:.75rem}
+    .role-btn.active{color:white}
+    .role-slider{position:absolute;top:4px;left:4px;width:calc(33.333% - 3px);height:calc(100% - 8px);border-radius:var(--rf);background:var(--grad);transition:transform .35s cubic-bezier(.4,0,.2,1);box-shadow:0 4px 16px rgba(108,99,255,.35)}
+    .role-toggle[data-role="reporter"] .role-slider{transform:translateX(100%)}
+    .role-toggle[data-role="admin"] .role-slider{transform:translateX(200%)}
+    .admin-info{background:rgba(255,171,0,.06);border:1px solid rgba(255,171,0,.2);border-radius:var(--r);padding:12px 16px;margin-bottom:20px;font-size:.8rem;color:#ffab00;display:none;animation:cardIn .3s ease}
+    .admin-info i{margin-right:6px}
+    .admin-info.show{display:block}
+
+    /* Tabs (Login/Register for user) */
+    .auth-tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--glass);border-radius:var(--rf);padding:3px;border:1px solid var(--border)}
+    .auth-tab{flex:1;padding:8px;border-radius:var(--rf);font-size:.82rem;font-weight:600;color:var(--muted);text-align:center;cursor:pointer;transition:all .25s ease;border:none;background:none;font-family:var(--font)}
+    .auth-tab.active{background:var(--glass);color:var(--text);border:1px solid var(--border)}
+
+    .form-group{margin-bottom:18px}
+    .form-group label{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+    .form-group label i{font-size:.7rem;color:var(--accent)}
+    .form-group input{width:100%;height:46px;padding:0 16px;border-radius:var(--r);background:var(--glass);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:.88rem;outline:none;transition:all .25s ease}
+    .form-group input::placeholder{color:var(--dim)}
+    .form-group input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,99,255,.12)}
+
+    .login-btn{width:100%;padding:14px;border-radius:var(--r);background:var(--grad);color:white;font-family:var(--font);font-size:.95rem;font-weight:700;border:none;cursor:pointer;transition:all .3s ease;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(108,99,255,.25);margin-top:8px}
+    .login-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(108,99,255,.4)}
+    .login-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+    .login-btn.loading{pointer-events:none;opacity:.7}
+
+    .error-msg{background:rgba(255,101,132,.1);border:1px solid rgba(255,101,132,.25);border-radius:var(--r);padding:10px 14px;color:var(--pink);font-size:.82rem;margin-bottom:16px;display:none;animation:cardIn .3s ease}
+
+    .divider{text-align:center;color:var(--dim);font-size:.8rem;margin:20px 0;position:relative}
+    .divider::before,.divider::after{content:'';position:absolute;top:50%;width:calc(50% - 20px);height:1px;background:var(--border)}
+    .divider::before{left:0}
+    .divider::after{right:0}
+
+    .guest-btn{width:100%;padding:12px;border-radius:var(--r);background:var(--glass);border:1px solid var(--border);color:var(--muted);font-family:var(--font);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .25s ease;display:flex;align-items:center;justify-content:center;gap:6px}
+    .guest-btn:hover{color:var(--text);border-color:var(--accent);background:rgba(108,99,255,.08)}
+
+    .reporter-info{background:rgba(0,212,170,.06);border:1px solid rgba(0,212,170,.2);border-radius:var(--r);padding:12px 16px;margin-bottom:20px;font-size:.8rem;color:var(--teal);display:none;animation:cardIn .3s ease}
+    .reporter-info i{margin-right:6px}
+    .reporter-info.show{display:block}
+
+    .back-link{display:block;text-align:center;margin-top:20px;color:var(--muted);font-size:.82rem;transition:color .2s}
+    .back-link:hover{color:var(--accent)}
+    .back-link i{margin-right:4px}
+
+    @media(max-width:480px){.login-card{padding:32px 24px}.login-logo h1{font-size:1.7rem}}
+  </style>
+</head>
+<body>
+  <div class="shape shape-1"></div>
+  <div class="shape shape-2"></div>
+  <div class="shape shape-3"></div>
+
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-logo">
+        <i class="fas fa-bolt"></i>
+        <h1>News<strong>Flow</strong></h1>
+        <p>Sign in to your account</p>
+      </div>
+
+      <!-- Role Toggle -->
+      <div class="role-toggle" id="role-toggle" data-role="user">
+        <button class="role-btn active" data-role-btn="user" onclick="setRole('user')">
+          <i class="fas fa-user"></i> User
+        </button>
+        <button class="role-btn" data-role-btn="reporter" onclick="setRole('reporter')">
+          <i class="fas fa-pen-nib"></i> Reporter
+        </button>
+        <button class="role-btn" data-role-btn="admin" onclick="setRole('admin')">
+          <i class="fas fa-shield-halved"></i> Admin
+        </button>
+        <div class="role-slider"></div>
+      </div>
+
+      <!-- Reporter Info -->
+      <div class="reporter-info" id="reporter-info">
+        <i class="fas fa-info-circle"></i>
+        Reporter login requires admin-provided credentials. No public sign-up for reporters.
+      </div>
+      <!-- Admin Info -->
+      <div class="admin-info" id="admin-info">
+        <i class="fas fa-shield-halved"></i>
+        Admin access is restricted. Use your administrator credentials.
+      </div>
+
+      <!-- User Auth Tabs -->
+      <div class="auth-tabs" id="auth-tabs">
+        <button class="auth-tab active" onclick="setTab('login')">Sign In</button>
+        <button class="auth-tab" onclick="setTab('register')">Sign Up</button>
+      </div>
+
+      <div class="error-msg" id="error-msg"></div>
+
+      <form id="auth-form" onsubmit="handleSubmit(event)">
+        <div class="form-group" id="name-group" style="display:none;">
+          <label><i class="fas fa-user"></i> Full Name</label>
+          <input type="text" id="input-name" placeholder="Your name" />
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-at"></i> Email</label>
+          <input type="email" id="input-email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Password</label>
+          <input type="password" id="input-password" placeholder="••••••••" required minlength="6" />
+        </div>
+        <button type="submit" class="login-btn" id="submit-btn">
+          <i class="fas fa-sign-in-alt"></i> <span id="submit-text">Sign In</span>
+        </button>
+      </form>
+
+      <div id="user-extras">
+        <div class="divider">or</div>
+        <button class="guest-btn" onclick="continueAsGuest()">
+          <i class="fas fa-eye"></i> Continue as Guest
+        </button>
+      </div>
+
+      <a href="/" class="back-link"><i class="fas fa-arrow-left"></i> Back to NewsFlow</a>
+    </div>
+  </div>
+
+  <script>
+    const API = window.location.origin + '/api';
+    let currentRole = 'user';
+    let currentTab = 'login';
+
+    function setRole(role) {
+      currentRole = role;
+      document.getElementById('role-toggle').dataset.role = role;
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`[data-role-btn="${role}"]`).classList.add('active');
+      document.getElementById('reporter-info').classList.toggle('show', role === 'reporter');
+      document.getElementById('admin-info').classList.toggle('show', role === 'admin');
+      const isSpecial = role === 'reporter' || role === 'admin';
+      document.getElementById('auth-tabs').style.display = isSpecial ? 'none' : '';
+      document.getElementById('user-extras').style.display = isSpecial ? 'none' : '';
+      if (isSpecial) {
+        currentTab = 'login';
+        document.getElementById('name-group').style.display = 'none';
+        document.getElementById('submit-text').textContent = role === 'admin' ? 'Admin Login' : 'Reporter Login';
+      } else {
+        setTab(currentTab);
+      }
+      hideError();
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.auth-tab')[tab === 'login' ? 0 : 1].classList.add('active');
+      document.getElementById('name-group').style.display = tab === 'register' ? '' : 'none';
+      document.getElementById('submit-text').textContent = tab === 'register' ? 'Create Account' : 'Sign In';
+      hideError();
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+    function hideError() {
+      document.getElementById('error-msg').style.display = 'none';
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      hideError();
+      const btn = document.getElementById('submit-btn');
+      btn.classList.add('loading');
+      btn.disabled = true;
+
+      const email = document.getElementById('input-email').value.trim();
+      const password = document.getElementById('input-password').value;
+      const name = document.getElementById('input-name').value.trim();
+
+      try {
+        let url, body;
+        if (currentRole === 'reporter' || currentTab === 'login') {
+          url = `${API}/auth/login`;
+          body = { email, password, role: currentRole };
+        } else {
+          url = `${API}/auth/register`;
+          body = { name, email, password };
+        }
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Authentication failed');
+
+        localStorage.setItem('newsflow_token', data.token);
+        localStorage.setItem('newsflow_user', JSON.stringify(data.user));
+
+        if (data.user.role === 'admin') {
+          window.location.href = '/admin';
+        } else if (data.user.role === 'reporter') {
+          window.location.href = '/dashboard';
+        } else {
+          window.location.href = '/';
+        }
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      }
+    }
+
+    function continueAsGuest() {
+      localStorage.removeItem('newsflow_token');
+      localStorage.removeItem('newsflow_user');
+      window.location.href = '/';
+    }
+
+    // If already logged in, redirect
+    (function() {
+      const token = localStorage.getItem('newsflow_token');
+      const user = JSON.parse(localStorage.getItem('newsflow_user') || 'null');
+      if (token && user) {
+        if (user.role === 'admin') window.location.href = '/admin';
+        else if (user.role === 'reporter') window.location.href = '/dashboard';
+        else window.location.href = '/';
+      }
+    })();
+  </script>
+</body>
+</html>
